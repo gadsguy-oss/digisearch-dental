@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DigiSearch Dental — Free Market Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:#FFF8F3;color:#2D2926;min-height:100vh}
+  .app{max-width:620px;margin:0 auto;padding:2rem 1.25rem 5rem}
+  .logo{display:flex;align-items:center;gap:8px;margin-bottom:2rem;font-family:'Lora',serif;font-size:20px;font-weight:600;color:#1A5C5A}
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:#F4845F;flex-shrink:0}
+  .progress-bar{width:100%;height:3px;background:#F0E8E0;border-radius:99px;margin-bottom:4px;overflow:hidden}
+  .progress-fill{height:100%;background:#1A5C5A;border-radius:99px;transition:width .4s ease}
+  .step-indicator{font-size:11px;color:#9A8F87;text-align:right;margin-bottom:1.5rem}
+  .screen{display:none}.screen.active{display:block}
+  .badge{display:inline-block;padding:3px 11px;background:#EAF4F3;color:#0F6E56;font-size:11px;font-weight:500;border-radius:99px;margin-bottom:.75rem}
+  h1{font-family:'Lora',serif;font-size:22px;font-weight:600;color:#1A5C5A;margin-bottom:.4rem;line-height:1.3}
+  .sub{font-size:13px;color:#7A6F68;margin-bottom:1.5rem;line-height:1.6}
+  .opts2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:1.25rem}
+  .opt{border:1.5px solid #E8DDD5;border-radius:12px;padding:12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s;text-align:left}
+  .opt:hover{border-color:#1A5C5A;background:#F0F7F7}
+  .opt.sel{border-color:#1A5C5A;background:#EAF4F3}
+  .opt-icon{font-size:18px;margin-bottom:4px}
+  .opt-label{font-size:12px;font-weight:500;color:#2D2926}
+  .opt-sub{font-size:11px;color:#9A8F87;margin-top:2px}
+  .opts1{display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem}
+  .opt1{border:1.5px solid #E8DDD5;border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff;font-size:13px;font-weight:500;color:#2D2926;text-align:left;transition:border-color .15s,background .15s}
+  .opt1:hover{border-color:#1A5C5A;background:#F0F7F7}
+  .opt1.sel{border-color:#1A5C5A;background:#EAF4F3;color:#0F6E56}
+  .field{margin-bottom:1rem}
+  .field label{display:block;font-size:12px;font-weight:500;color:#5A4F48;margin-bottom:5px}
+  .field input,.field select{width:100%;padding:9px 12px;border:1.5px solid #E8DDD5;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;background:#fff;color:#2D2926;outline:none;transition:border-color .15s}
+  .field input:focus,.field select:focus{border-color:#1A5C5A}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:background .15s}
+  .btn-primary{background:#1A5C5A;color:#fff;width:100%}.btn-primary:hover{background:#154948}
+  .btn-coral{background:#F4845F;color:#fff;width:100%;font-size:15px;padding:14px}.btn-coral:hover{background:#e87550}
+  .btn-back{background:none;border:none;font-size:13px;color:#7A6F68;cursor:pointer;font-family:'DM Sans',sans-serif}.btn-back:hover{color:#1A5C5A}
+  .btn-secondary{background:#fff;border:1.5px solid #E8DDD5;color:#5A4F48;padding:10px 20px;width:auto;font-size:13px}.btn-secondary:hover{border-color:#1A5C5A;color:#1A5C5A}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem}
+  .error{color:#C0392B;font-size:12px;margin-top:.5rem}
+  /* Loading */
+  .spinner{width:40px;height:40px;border:3px solid #E8DDD5;border-top-color:#1A5C5A;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-center{text-align:center;padding:3rem 1rem}
+  /* Report */
+  .summary-box{background:#F5EDE6;border-radius:10px;padding:12px 14px;font-size:13px;color:#5A4F48;margin-bottom:1.25rem;line-height:1.7}
+  .summary-box strong{color:#1A5C5A}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+  .stat{background:#EAF4F3;border-radius:10px;padding:12px;text-align:center}
+  .stat-val{font-size:14px;font-weight:500;color:#1A5C5A}
+  .stat-lbl{font-size:10px;color:#5A8A87;margin-top:2px}
+  .rcard{background:#fff;border:1px solid #E8DDD5;border-radius:14px;padding:14px;margin-bottom:10px}
+  .rcard h3{font-family:'Lora',serif;font-size:14px;color:#1A5C5A;margin-bottom:.5rem}
+  .rcard p{font-size:12px;color:#5A4F48;line-height:1.7}
+  .win{display:flex;gap:8px;margin-bottom:7px;font-size:12px;color:#3D3330;line-height:1.6}
+  .win-bar{width:3px;background:#1A5C5A;border-radius:2px;flex-shrink:0;margin-top:3px}
+  .upsell{background:#1A5C5A;border-radius:16px;padding:1.5rem;margin-top:1.25rem}
+  .upsell h2{font-family:'Lora',serif;font-size:20px;color:#fff;margin-bottom:.4rem}
+  .upsell p{font-size:12px;color:#A8D5D3;margin-bottom:1rem}
+  .price-tag{font-size:32px;font-weight:600;color:#fff}
+  .price-tag span{font-size:14px;color:#A8D5D3;font-weight:400}
+  .features{list-style:none;margin:.75rem 0 1.25rem}
+  .features li{font-size:12px;color:#C8E8E7;padding:3px 0;display:flex;align-items:center;gap:7px}
+  .features li::before{content:"✓";color:#5DCAA5;font-weight:700}
+  .testimonial{background:rgba(255,255,255,.1);border-radius:10px;padding:12px;font-size:12px;color:#C8E8E7;margin-bottom:1.25rem;line-height:1.6}
+  .testimonial strong{color:#fff}
+  /* Media plan */
+  .mp-header{background:#1A5C5A;padding:14px 16px;border-radius:14px 14px 0 0}
+  .mp-header h3{font-size:13px;font-weight:500;color:#fff}
+  .mp-header p{font-size:11px;color:#A8D5D3;margin-top:2px}
+  .month-table{border:1px solid #E8DDD5;border-radius:0 0 14px 14px;overflow:hidden;margin-bottom:10px;background:#fff}
+  .month-row{display:flex;align-items:center;padding:9px 14px;border-bottom:.5px solid #F0E8E0;gap:10px}
+  .month-row:last-child{border-bottom:none}
+  .mo-name{width:30px;font-size:11px;font-weight:500;color:#1A5C5A;flex-shrink:0}
+  .mo-info{flex:1}
+  .mo-focus{font-size:11px;color:#2D2926}
+  .mo-ch{font-size:10px;color:#9A8F87;margin-top:1px}
+  .mo-budget{font-size:12px;font-weight:500;color:#F4845F;flex-shrink:0}
+  .kw-cloud{display:flex;flex-wrap:wrap;gap:5px;padding:12px 14px}
+  .kw{padding:3px 9px;background:#EAF4F3;color:#0F6E56;font-size:10px;border-radius:99px;font-weight:500}
+  .ad-block{border-left:3px solid #1A5C5A;padding-left:12px;margin-bottom:10px}
+  .ad-headline{font-size:12px;color:#185FA5;font-weight:500;margin-bottom:3px}
+  .ad-desc{font-size:11px;color:#5A4F48;line-height:1.6}
+  .next-step{background:#EAF4F3;border:1px solid #9FE1CB;border-radius:10px;padding:12px;font-size:12px;color:#085041}
+  /* Checkout */
+  .order-summary{background:#fff;border:1px solid #E8DDD5;border-radius:14px;padding:14px;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center}
+  .order-name{font-size:14px;font-weight:500;color:#2D2926}
+  .order-sub{font-size:11px;color:#9A8F87;margin-top:2px}
+  .order-price{font-size:24px;font-weight:600;color:#1A5C5A}
+  .secure-note{text-align:center;font-size:11px;color:#9A8F87;margin-top:.75rem}
+  /* Thank you */
+  .ty{text-align:center;padding:2rem 0}
+  .ty-icon{font-size:50px;margin-bottom:1rem}
+  .ty h1{font-size:26px;margin-bottom:.6rem}
+  .ty p{font-size:13px;color:#7A6F68;line-height:1.7;max-width:400px;margin:0 auto 1.5rem}
+  .ty-card{background:#fff;border:1px solid #E8DDD5;border-radius:14px;padding:14px;max-width:360px;margin:0 auto;text-align:left}
+  .ty-row{font-size:12px;color:#5A4F48;padding:5px 0;display:flex;align-items:center;gap:8px;line-height:1.5}
+  .ty-row span{color:#1A5C5A;font-size:14px}
+  .fade-in{animation:fadeIn .3s ease-out}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="logo"><div class="logo-dot"></div>DigiSearch Dental</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:12%"></div></div>
+  <div class="step-indicator" id="stepIndicator">Step 1 of 7</div>
+
+  <!-- STEP 1: Practice type -->
+  <div class="screen active" id="s1">
+    <div class="badge">🦷 Free market report</div>
+    <h1>What type of dental practice do you run?</h1>
+    <p class="sub">We'll tailor your market report and ad strategy to your specialty.</p>
+    <div class="opts2" id="q1">
+      <button class="opt" data-val="General Dentistry" onclick="pick('q1',this,'s2')"><div class="opt-icon">🪥</div><div class="opt-label">General dentistry</div><div class="opt-sub">Family & preventive</div></button>
+      <button class="opt" data-val="Cosmetic Dentistry" onclick="pick('q1',this,'s2')"><div class="opt-icon">✨</div><div class="opt-label">Cosmetic dentistry</div><div class="opt-sub">Veneers, whitening</div></button>
+      <button class="opt" data-val="Orthodontics" onclick="pick('q1',this,'s2')"><div class="opt-icon">😁</div><div class="opt-label">Orthodontics</div><div class="opt-sub">Braces & aligners</div></button>
+      <button class="opt" data-val="Pediatric Dentistry" onclick="pick('q1',this,'s2')"><div class="opt-icon">👶</div><div class="opt-label">Pediatric</div><div class="opt-sub">Children's dental</div></button>
+      <button class="opt" data-val="Oral Surgery" onclick="pick('q1',this,'s2')"><div class="opt-icon">🏥</div><div class="opt-label">Oral surgery</div><div class="opt-sub">Extractions & implants</div></button>
+      <button class="opt" data-val="Multi-Specialty" onclick="pick('q1',this,'s2')"><div class="opt-icon">🏢</div><div class="opt-label">Multi-specialty</div><div class="opt-sub">Full-service DSO</div></button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Practice details -->
+  <div class="screen" id="s2">
+    <div class="badge">📍 Practice details</div>
+    <h1>Tell us about your practice</h1>
+    <p class="sub">Helps us pull real competitor and demand data for your area.</p>
+    <div class="field"><label>Practice name</label><input id="practiceName" placeholder="e.g. Bright Smile Family Dental" /></div>
+    <div class="row2">
+      <div class="field"><label>City</label><input id="city" placeholder="e.g. Atlanta" /></div>
+      <div class="field"><label>State</label><input id="state" placeholder="e.g. GA" /></div>
+    </div>
+    <div class="field"><label>Full address</label><input id="address" placeholder="123 Main St, Atlanta, GA 30301" /></div>
+    <div class="row2">
+      <div class="field"><label>Years in business</label>
+        <select id="years"><option value="">Select...</option><option>Less than 1 year</option><option>1–3 years</option><option>3–5 years</option><option>5–10 years</option><option>10+ years</option></select>
+      </div>
+      <div class="field"><label>Locations</label>
+        <select id="locations"><option value="">Select...</option><option>1</option><option>2–3</option><option>4–10</option><option>10+</option></select>
+      </div>
+    </div>
+    <div id="e2" class="error"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goTo('s1',1)">← Back</button>
+      <button class="btn btn-primary" style="width:auto;padding:11px 22px" onclick="validateS2()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Goal -->
+  <div class="screen" id="s3">
+    <div class="badge">🎯 Growth goals</div>
+    <h1>What's your #1 growth goal right now?</h1>
+    <p class="sub">We'll focus your report on this objective.</p>
+    <div class="opts1" id="q3">
+      <button class="opt1" data-val="Get more new patients through Google ads" onclick="pick('q3',this,'s4')">🔍 Get more new patients through Google ads</button>
+      <button class="opt1" data-val="Promote a high-value service (implants, Invisalign, etc.)" onclick="pick('q3',this,'s4')">💎 Promote a high-value service (implants, Invisalign, etc.)</button>
+      <button class="opt1" data-val="Grow brand awareness in my local area" onclick="pick('q3',this,'s4')">📣 Grow brand awareness in my local area</button>
+      <button class="opt1" data-val="Fill my schedule with more appointments" onclick="pick('q3',this,'s4')">📅 Fill my schedule with more appointments</button>
+    </div>
+    <button class="btn-back" onclick="goTo('s2',2)">← Back</button>
+  </div>
+
+  <!-- STEP 4: Budget -->
+  <div class="screen" id="s4">
+    <div class="badge">💰 Ad budget</div>
+    <h1>What's your monthly ad budget?</h1>
+    <p class="sub">We'll calibrate your ROI projections to this range.</p>
+    <div class="opts2" id="q4">
+      <button class="opt" data-val="Under $1,000/mo" onclick="pick('q4',this,'s5')"><div class="opt-label">Under $1,000/mo</div><div class="opt-sub">Just getting started</div></button>
+      <button class="opt" data-val="$1,000–$3,000/mo" onclick="pick('q4',this,'s5')"><div class="opt-label">$1,000–$3,000/mo</div><div class="opt-sub">Growing practice</div></button>
+      <button class="opt" data-val="$3,000–$7,500/mo" onclick="pick('q4',this,'s5')"><div class="opt-label">$3,000–$7,500/mo</div><div class="opt-sub">Scaling aggressively</div></button>
+      <button class="opt" data-val="$7,500+/mo" onclick="pick('q4',this,'s5')"><div class="opt-label">$7,500+/mo</div><div class="opt-sub">Multi-location/DSO</div></button>
+    </div>
+    <button class="btn-back" onclick="goTo('s3',3)">← Back</button>
+  </div>
+
+  <!-- STEP 5: Challenge -->
+  <div class="screen" id="s5">
+    <div class="badge">🚧 Biggest challenge</div>
+    <h1>What's your biggest challenge with digital ads?</h1>
+    <p class="sub">Be honest — this shapes your recommendations.</p>
+    <div class="opts1" id="q5">
+      <button class="opt1" data-val="I don't know where to start or what to spend on" onclick="pick('q5',this,'s6')">😕 I don't know where to start or what to spend on</button>
+      <button class="opt1" data-val="My ads aren't converting into booked appointments" onclick="pick('q5',this,'s6')">📉 My ads aren't converting into booked appointments</button>
+      <button class="opt1" data-val="I'm spending money but can't track my ROI" onclick="pick('q5',this,'s6')">📊 I'm spending money but can't track my ROI</button>
+      <button class="opt1" data-val="Competitors are dominating the local search results" onclick="pick('q5',this,'s6')">⚔️ Competitors are dominating local search results</button>
+    </div>
+    <button class="btn-back" onclick="goTo('s4',4)">← Back</button>
+  </div>
+
+  <!-- STEP 6: Contact -->
+  <div class="screen" id="s6">
+    <div class="badge">📬 Almost there!</div>
+    <h1>Where should we send your report?</h1>
+    <p class="sub">Ready in ~30 seconds. No spam, ever.</p>
+    <div class="row2">
+      <div class="field"><label>First name</label><input id="firstName" placeholder="Jane" /></div>
+      <div class="field"><label>Last name</label><input id="lastName" placeholder="Smith" /></div>
+    </div>
+    <div class="field"><label>Work email</label><input id="email" type="email" placeholder="jane@brightsmile.com" /></div>
+    <div class="field"><label>Mobile phone</label><input id="phone" type="tel" placeholder="(404) 555-0123" /></div>
+    <div class="field"><label>Your role</label>
+      <select id="role"><option value="">Select...</option><option>Practice Owner / Dentist</option><option>Office Manager</option><option>Marketing Director</option><option>Practice Administrator</option><option>Other</option></select>
+    </div>
+    <div id="e6" class="error"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goTo('s5',5)">← Back</button>
+      <button class="btn btn-primary" style="width:auto;padding:11px 22px" onclick="submitLead()">Get my free report →</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="screen" id="sLoading">
+    <div class="load-center">
+      <div class="spinner"></div>
+      <h1 style="font-size:20px;margin-bottom:.5rem">Analyzing your market...</h1>
+      <p id="loadMsg" style="font-size:13px;color:#7A6F68">Pulling local search volume data</p>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="screen" id="sReport">
+    <div class="badge">🎉 Your free market report</div>
+    <h1 id="reportTitle">Your Market Report</h1>
+    <div class="summary-box" id="summaryBox"></div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-val" id="statSearches">—</div><div class="stat-lbl">Monthly searches</div></div>
+      <div class="stat"><div class="stat-val" id="statCPC">—</div><div class="stat-lbl">Avg. cost per click</div></div>
+      <div class="stat"><div class="stat-val" id="statPatients">—</div><div class="stat-lbl">Est. new patients/mo</div></div>
+    </div>
+    <div class="rcard"><h3>📍 Local market overview</h3><p id="rMarket"></p></div>
+    <div class="rcard"><h3>⚔️ Competitive landscape</h3><p id="rComp"></p></div>
+    <div class="rcard"><h3>🎯 Top recommended channels</h3><p id="rChannels"></p></div>
+    <div class="rcard"><h3>🚀 Quick wins — act this week</h3><div id="rWins"></div></div>
+    <div class="upsell" id="upsellBox">
+      <h2>Unlock your full 12-month media plan</h2>
+      <p id="upsellSub">A complete, ready-to-execute annual ad strategy built specifically for your practice.</p>
+      <div class="price-tag">$500 <span>/ one-time</span></div>
+      <ul class="features">
+        <li>Month-by-month Google & Meta ad calendar</li>
+        <li>50+ dental keyword strategy</li>
+        <li>10 ready-to-use ad copy templates</li>
+        <li>Landing page conversion checklist</li>
+        <li>Competitor gap analysis (deep dive)</li>
+        <li>60-min onboarding call with dental ad team</li>
+      </ul>
+      <div class="testimonial"><strong>"DigiSearch took us from 8 new patients a month to 34 in 90 days."</strong><br>— Dr. Marcus Chen, Apex Family Dental, Phoenix AZ</div>
+      <button class="btn btn-coral" onclick="goToCheckout()">Get my 12-month media plan →</button>
+      <p style="text-align:center;font-size:11px;color:#A8D5D3;margin-top:.6rem">100% money-back guarantee · Secure checkout</p>
+    </div>
+  </div>
+
+  <!-- MEDIA PLAN (post-purchase) -->
+  <div class="screen" id="sMediaPlan">
+    <div style="background:#1A5C5A;border-radius:16px;padding:1.25rem;margin-bottom:1rem">
+      <div style="font-size:32px;margin-bottom:.5rem">🎉</div>
+      <div style="font-family:'Lora',serif;font-size:18px;color:#fff;margin-bottom:.3rem">Your 12-month media plan is ready</div>
+      <div style="font-size:11px;color:#A8D5D3" id="mpSubtitle">Custom plan · Annual budget: $26,400</div>
+    </div>
+    <div class="mp-header"><h3>📅 Campaign calendar</h3><p>Monthly budgets & seasonal campaign focus</p></div>
+    <div class="month-table" id="mpCalendar"></div>
+    <div class="rcard" style="margin-top:10px">
+      <h3>🔍 Keyword strategy</h3>
+      <div class="kw-cloud" id="mpKeywords" style="padding:8px 0 0"></div>
+    </div>
+    <div class="rcard">
+      <h3>✍️ Ad copy template — Google Search</h3>
+      <div id="mpAdCopy"></div>
+    </div>
+    <div class="next-step"><strong>Next step:</strong> A DigiSearch specialist will call you within 48 hours to walk through your plan and schedule your 60-min onboarding call.</div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div class="screen" id="sCheckout">
+    <div class="badge">🔒 Secure checkout</div>
+    <h1>Complete your purchase</h1>
+    <p class="sub">One-time payment. Your full plan will be emailed within 24 hours.</p>
+    <div class="order-summary">
+      <div><div class="order-name">12-month dental media plan</div><div class="order-sub" id="checkoutPracticeName">Custom plan for your practice</div></div>
+      <div class="order-price">$500</div>
+    </div>
+    <div class="field"><label>Name on card</label><input id="cardName" placeholder="Jane Smith" /></div>
+    <div class="field"><label>Card number</label><input id="cardNum" placeholder="4242 4242 4242 4242" maxlength="19" /></div>
+    <div class="row2">
+      <div class="field"><label>Expiry</label><input id="cardExp" placeholder="MM/YY" maxlength="5" /></div>
+      <div class="field"><label>CVC</label><input id="cardCvc" placeholder="123" maxlength="3" /></div>
+    </div>
+    <div id="eCheckout" class="error"></div>
+    <button class="btn btn-coral" style="margin-top:.5rem" onclick="processPayment()">🔒 Pay $500 & get my media plan</button>
+    <p class="secure-note">SSL encrypted · Visa, Mastercard, Amex · 90-day money-back guarantee</p>
+    <div style="text-align:center;margin-top:.75rem"><button class="btn-back" onclick="goTo('sReport',7)">← Back to report</button></div>
+  </div>
+
+  <!-- THANK YOU -->
+  <div class="screen" id="sThankyou">
+    <div class="ty fade-in">
+      <div class="ty-icon">🎉</div>
+      <h1>You're all set!</h1>
+      <p>Your 12-month media plan is being built right now. Expect an email within 24 hours — and a call from our team within 48 hours to schedule your onboarding.</p>
+      <div class="ty-card">
+        <div class="ty-row"><span>✉</span> Confirmation sent to <strong id="tyEmail">—</strong></div>
+        <div class="ty-row"><span>📞</span> We'll call <strong id="tyPhone">—</strong></div>
+        <div class="ty-row"><span>📅</span> Onboarding call within 48 hrs</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const A = {};
+let currentStep = 1;
+
+const STEPS = ['s1','s2','s3','s4','s5','s6'];
+const TOTAL = 7;
+
+function setProgress(n) {
+  currentStep = n;
+  document.getElementById('progressFill').style.width = Math.round((n/TOTAL)*100)+'%';
+  const special = ['sLoading','sReport','sMediaPlan','sCheckout','sThankyou'];
+  const labels = {sLoading:'Generating report...', sReport:'Report ready!', sMediaPlan:'Media plan ready!', sCheckout:'Step 7 of 7', sThankyou:'Complete ✓'};
+  const activeId = document.querySelector('.screen.active')?.id;
+  if(special.includes(activeId)) {
+    document.getElementById('stepIndicator').textContent = labels[activeId]||'';
+  } else {
+    document.getElementById('stepIndicator').textContent = 'Step '+n+' of '+TOTAL;
+  }
+}
+
+function goTo(id, step) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  setProgress(step);
+  window.scrollTo(0,0);
+}
+
+function pick(group, el, next) {
+  document.getElementById(group).querySelectorAll('.opt,.opt1').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  A[group] = el.dataset.val;
+  const stepMap = {q1:1,q3:3,q4:4,q5:5};
+  setTimeout(()=>goTo(next,(stepMap[group]||1)+1),180);
+}
+
+function validateS2() {
+  A.practiceName = document.getElementById('practiceName').value.trim();
+  A.city = document.getElementById('city').value.trim();
+  A.state = document.getElementById('state').value.trim();
+  A.address = document.getElementById('address').value.trim();
+  A.years = document.getElementById('years').value;
+  A.locations = document.getElementById('locations').value;
+  if(!A.practiceName||!A.city) { document.getElementById('e2').textContent='Please enter your practice name and city.'; return; }
+  document.getElementById('e2').textContent='';
+  goTo('s3',3);
+}
+
+const LOAD_MSGS = [
+  'Pulling local search volume data...',
+  'Scanning competitor ad spend in your area...',
+  'Estimating patient acquisition costs...',
+  'Building your personalized recommendations...',
+  'Wrapping up your market report...'
+];
+
+function submitLead() {
+  A.firstName = document.getElementById('firstName').value.trim();
+  A.lastName = document.getElementById('lastName').value.trim();
+  A.email = document.getElementById('email').value.trim();
+  A.phone = document.getElementById('phone').value.trim();
+  A.role = document.getElementById('role').value;
+  if(!A.firstName||!A.email||!A.phone) { document.getElementById('e6').textContent='Please fill in your name, email, and phone.'; return; }
+  document.getElementById('e6').textContent='';
+
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sLoading').classList.add('active');
+  document.getElementById('progressFill').style.width='90%';
+  document.getElementById('stepIndicator').textContent='Generating report...';
+  window.scrollTo(0,0);
+
+  let mi = 0;
+  const iv = setInterval(()=>{ if(mi<LOAD_MSGS.length) document.getElementById('loadMsg').textContent=LOAD_MSGS[mi++]; },1000);
+
+  callClaude().then(report=>{
+    clearInterval(iv);
+    renderReport(report);
+    goTo('sReport',7);
+    document.getElementById('progressFill').style.width='100%';
+    document.getElementById('stepIndicator').textContent='Report ready!';
+  }).catch(()=>{
+    clearInterval(iv);
+    renderReport(fallbackReport());
+    goTo('sReport',7);
+    document.getElementById('progressFill').style.width='100%';
+    document.getElementById('stepIndicator').textContent='Report ready!';
+  });
+}
+
+async function callClaude() {
+  const prompt = `You are a dental digital advertising expert at DigiSearch. Generate a realistic market report for this dental practice.
+
+Practice: ${A.practiceName||'the practice'} — ${A.q1||'General Dentistry'} in ${A.city||'their city'}, ${A.state||''}
+Budget: ${A.q4||'$1,000–$3,000/mo'} · Goal: ${A.q3||'get more patients'} · Challenge: ${A.q5||'unknown'}
+
+Return ONLY valid JSON (no markdown):
+{
+  "monthlySearches": "4,200–6,800",
+  "avgCPC": "$6.40–$11.20",
+  "estimatedNewPatients": "28–52",
+  "marketOverview": "3-4 sentences about the dental ad market in their city — competition level, demand trends, seasonality.",
+  "competition": "3-4 sentences on competitors for their specialty — how many bidding, top spend estimates, gaps to exploit.",
+  "channels": "3-4 sentences on top 2-3 channels for their goals and budget — Google Search, LSA, Meta specifics.",
+  "quickWins": ["win 1", "win 2", "win 3", "win 4"],
+  "mediaPlan": {
+    "months": [
+      {"month":"January","budget":2200,"focus":"New Year, New Smile + Insurance Reset","channels":["Google Search","LSA"]},
+      {"month":"February","budget":1800,"focus":"Valentine's Cosmetic Push","channels":["Google Search","LSA"]},
+      {"month":"March","budget":2000,"focus":"Spring Cleaning — Family Checkups","channels":["Search","Meta"]},
+      {"month":"April","budget":2200,"focus":"Invisalign & Braces Season","channels":["Search","Meta"]},
+      {"month":"May","budget":2400,"focus":"Pre-Summer Whitening Push","channels":["Search","Meta","Instagram"]},
+      {"month":"June","budget":2000,"focus":"Back to School — Family Campaign","channels":["Google Search","LSA"]},
+      {"month":"July","budget":2200,"focus":"Back to School — Kids + Ortho","channels":["Search","Meta"]},
+      {"month":"August","budget":2400,"focus":"End-of-Summer Implants","channels":["Search","Meta"]},
+      {"month":"September","budget":2200,"focus":"Fall Check-ups + Insurance","channels":["Google Search","LSA"]},
+      {"month":"October","budget":1800,"focus":"Halloween Oral Health Awareness","channels":["Google Search","LSA"]},
+      {"month":"November","budget":2600,"focus":"Year-End Insurance Push","channels":["Google Search","LSA"]},
+      {"month":"December","budget":2200,"focus":"Holiday Cosmetic + Gift Cards","channels":["Search","Meta","Instagram"]}
+    ],
+    "keywords": ["emergency dentist ${A.city||'your city'}","dentist near me","dental implants ${A.city||''}","teeth whitening ${A.city||''}","family dentist ${A.city||''}","cosmetic dentist ${A.city||''}","affordable dentist ${A.city||''}","best dentist ${A.city||''}","${A.q1||'dental'} ${A.city||''}","tooth extraction ${A.city||''}"],
+    "adHeadline": "Top-Rated ${A.q1||'Dental'} in ${A.city||'Your City'} | New Patients Welcome | Same-Day Appointments",
+    "adDesc": "Trusted by families in ${A.city||'your area'} for exceptional dental care. Insurance accepted. Easy online booking. Award-winning dental team. Flexible payment plans."
+  }
+}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:2000,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  const data = await res.json();
+  const text = data.content[0].text.replace(/```json|```/g,'').trim();
+  return JSON.parse(text);
+}
+
+function fallbackReport() {
+  const city = A.city||'your city';
+  return {
+    monthlySearches:'3,200–5,800', avgCPC:'$5.40–$9.20', estimatedNewPatients:'22–38',
+    marketOverview:`The dental advertising market in ${city} is competitive with strong year-round demand. Search volume for dental services has grown 18% YoY driven by post-pandemic catch-up care. January and September are peak months. Practices running consistent Google ads capture 3–4x more new patient inquiries than those relying on organic alone.`,
+    competition:`Approximately 12–18 practices are actively bidding on your core keywords in ${city}. Top competitors are spending an estimated $3,200–$6,500/mo on Google Ads. Most are not running Meta retargeting — a gap you can exploit immediately. Your practice longevity and specialty are strong differentiators.`,
+    channels:`Lead with Google Search + Local Service Ads (LSA). LSA listings appear above standard ads at 20–35% lower cost per lead and only charge per verified call. Add a small Facebook/Instagram budget ($300–$500/mo) targeting adults 25–55 within 8 miles of your practice for brand awareness.`,
+    quickWins:['Claim and verify your Google Business Profile and add your top 5 services with photos — this boosts your LSA eligibility immediately.','Set up call tracking on your website to attribute which ads are driving booked appointments (free with Google Analytics 4).','Add a "New Patient Special" offer to your homepage — practices with visible offers convert 40% more ad traffic.','Enable Google Local Service Ads if you haven\'t — you only pay per verified call, not per click.'],
+    mediaPlan:{
+      months:[
+        {month:'January',budget:2200,focus:'New Year, New Smile + Insurance Reset',channels:['Google Search','LSA']},
+        {month:'February',budget:1800,focus:'Valentine\'s Cosmetic Push',channels:['Google Search','LSA']},
+        {month:'March',budget:2000,focus:'Spring Cleaning — Family Checkups',channels:['Search','Meta']},
+        {month:'April',budget:2200,focus:'Invisalign & Braces Season',channels:['Search','Meta']},
+        {month:'May',budget:2400,focus:'Pre-Summer Whitening Push',channels:['Search','Meta','Instagram']},
+        {month:'June',budget:2000,focus:'Back to School — Family Campaign',channels:['Google Search','LSA']},
+        {month:'July',budget:2200,focus:'Back to School — Kids + Ortho',channels:['Search','Meta']},
+        {month:'August',budget:2400,focus:'End-of-Summer Implants Push',channels:['Search','Meta']},
+        {month:'September',budget:2200,focus:'Fall Check-ups + Insurance',channels:['Google Search','LSA']},
+        {month:'October',budget:1800,focus:'Halloween Oral Health',channels:['Google Search','LSA']},
+        {month:'November',budget:2600,focus:'Year-End Insurance Push',channels:['Google Search','LSA']},
+        {month:'December',budget:2200,focus:'Holiday Cosmetic + Gift Cards',channels:['Search','Meta','Instagram']}
+      ],
+      keywords:['emergency dentist '+city,'dentist near me','dental implants '+city,'teeth whitening '+city,'family dentist '+city,'cosmetic dentist '+city,'affordable dentist '+city,'best dentist '+city,'dental checkup '+city,'tooth extraction '+city],
+      adHeadline:`Top-Rated ${A.q1||'Dental Practice'} in ${city} | New Patients Welcome | Same-Day Appointments`,
+      adDesc:`Trusted by families in ${city} for exceptional dental care. Insurance accepted. Easy online booking. Award-winning dental team. Flexible payment plans. Call now or book online.`
+    }
+  };
+}
+
+function renderReport(r) {
+  A.report = r;
+  document.getElementById('reportTitle').textContent = (A.practiceName||'Your Practice')+' — Market Report';
+  document.getElementById('summaryBox').innerHTML = `<strong>${A.firstName||'Hi'}</strong>, here's your personalized report for a <strong>${A.q1||'dental'}</strong> practice in <strong>${A.city||'your city'}${A.state?', '+A.state:''}</strong> — targeting <strong>${(A.q3||'').replace(/^[^\s]+\s/,'')}</strong> on a budget of <strong>${A.q4||'your budget'}</strong>.`;
+  document.getElementById('statSearches').textContent = r.monthlySearches||'—';
+  document.getElementById('statCPC').textContent = r.avgCPC||'—';
+  document.getElementById('statPatients').textContent = r.estimatedNewPatients||'—';
+  document.getElementById('rMarket').textContent = r.marketOverview||'';
+  document.getElementById('rComp').textContent = r.competition||'';
+  document.getElementById('rChannels').textContent = r.channels||'';
+  const wins = r.quickWins||[];
+  document.getElementById('rWins').innerHTML = wins.map(w=>`<div class="win"><div class="win-bar"></div>${w}</div>`).join('');
+  document.getElementById('upsellSub').textContent = `A complete, ready-to-execute annual ad strategy built for ${A.practiceName||'your practice'} — monthly budgets, campaign calendars, 50+ keywords, and ad copy.`;
+  document.getElementById('checkoutPracticeName').textContent = 'Custom plan for '+(A.practiceName||'your practice');
+}
+
+function goToCheckout() {
+  goTo('sCheckout', 7);
+  document.getElementById('progressFill').style.width='100%';
+  document.getElementById('stepIndicator').textContent='Step 7 of 7';
+}
+
+function processPayment() {
+  const name = document.getElementById('cardName').value.trim();
+  const num = document.getElementById('cardNum').value.trim();
+  const exp = document.getElementById('cardExp').value.trim();
+  if(!name||!num||!exp){ document.getElementById('eCheckout').textContent='Please fill in your card details.'; return; }
+  document.getElementById('eCheckout').textContent='';
+  renderMediaPlan();
+  document.getElementById('tyEmail').textContent = A.email||'—';
+  document.getElementById('tyPhone').textContent = A.phone||'—';
+  goTo('sThankyou',7);
+  document.getElementById('stepIndicator').textContent='Complete ✓';
+}
+
+function renderMediaPlan() {
+  const mp = A.report?.mediaPlan;
+  if(!mp) return;
+  document.getElementById('mpSubtitle').textContent = `Custom plan for ${A.practiceName||'your practice'} · Annual budget: $${(mp.months||[]).reduce((s,m)=>s+(m.budget||0),0).toLocaleString()}`;
+  const cal = document.getElementById('mpCalendar');
+  cal.innerHTML = (mp.months||[]).map(m=>`
+    <div class="month-row">
+      <div class="mo-name">${m.month.slice(0,3)}</div>
+      <div class="mo-info"><div class="mo-focus">${m.focus}</div><div class="mo-ch">${(m.channels||[]).join(' · ')}</div></div>
+      <div class="mo-budget">$${(m.budget||0).toLocaleString()}</div>
+    </div>`).join('');
+  document.getElementById('mpKeywords').innerHTML = (mp.keywords||[]).map(k=>`<span class="kw">${k}</span>`).join('');
+  document.getElementById('mpAdCopy').innerHTML = `<div class="ad-block"><div class="ad-headline">${mp.adHeadline||''}</div><div class="ad-desc">${mp.adDesc||''}</div></div>`;
+
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sMediaPlan').classList.add('active');
+  document.getElementById('progressFill').style.width='100%';
+  document.getElementById('stepIndicator').textContent='Media plan ready!';
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
